@@ -9,20 +9,20 @@
   - `defaultAgent = hermes`
   - `command = ssh`
   - `args` 完整读到配置的 argv（`-T -p <SSH_PORT> -i <SSH_DIR>\<SSH_KEY> -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new <SSH_USER>@<SSH_HOST>`）
-  - `cwd = /home/hatch`
+  - `cwd = <REMOTE_HOME>`
   - `permission = allow`
   - `startupTimeoutMs = 60000`，agent `timeoutMs = 900000`
 - `<SSH_HOST>:<SSH_PORT>` TCP 可连，sshd 在线；用 `ssh -vvv` 验证：
   - 远端为 `OpenSSH_9.6p1 Ubuntu-3ubuntu13.20`
   - ED25519 key `<SSH_KEY>` 被接受并认证成功
-  - 远端日志明确显示 `/home/hatch/workspace/hermes-acp-tunnel/ssh/authorized_keys:1: key options: command user-rc`，即强制命令已生效
+  - 远端日志明确显示 `<REMOTE_DIR>/ssh/authorized_keys:1: key options: command user-rc`，即强制命令已生效
 
 ## 阻塞点
 
 向该连接发送 ACP `initialize` 帧，或执行任何远端命令，均返回：
 
 ```
-/home/hatch/workspace/hermes-acp-tunnel/run-hermes-acp.sh: line 7: /root/.local/bin/hermes: No such file or directory
+<REMOTE_SCRIPT>: line 7: /root/.local/bin/hermes: No such file or directory
 exit 127
 ```
 
@@ -33,9 +33,9 @@ exit 127
 在远端核对 Hermes 实际路径：
 
 ```bash
-ls -l /home/hatch/.local/bin/hermes
+ls -l <REMOTE_HOME>/.local/bin/hermes
 ```
 
-然后把 `run-hermes-acp.sh` 第 7 行的 `/root/.local/bin/hermes` 改成实际绝对路径；若脚本依赖 `HOME`，注意强制命令以 `root` 登录但家目录可能是 `/root`，并不等于 `/home/hatch`。修正后可继续跑 ACP initialize 探针和端到端验收。
+然后把 `run-hermes-acp.sh` 第 7 行的 `/root/.local/bin/hermes` 改成实际绝对路径；若脚本依赖 `HOME`，注意强制命令以 `root` 登录但家目录可能是 `/root`，并不等于 `<REMOTE_HOME>`。修正后可继续跑 ACP initialize 探针和端到端验收。
 
 桌面正式 profile 仍未安装、未改动。

@@ -6,10 +6,10 @@
 
 - 配置：`<DSH_HOME>\acp-outbound.json`
 - SSH：`<SSH_HOST>:<SSH_PORT>`，私钥 `<SSH_DIR>\<SSH_KEY>`，`BatchMode=yes`
-- 远端：强制命令脚本 `/home/hatch/workspace/hermes-acp-tunnel/run-hermes-acp.sh`
+- 远端：强制命令脚本 `<REMOTE_SCRIPT>`
 - 远端 Hermes ACP：`agentInfo.name=hermes-agent`，`version=1.0.3`
 - ACP 协议版本：1；`agentCapabilities.loadSession=true`，`promptCapabilities.image=true`
-- DSH 宿主：隔离 `web` profile `acp-outbound-test`，`0.3.0-rc.4`，监听 `127.0.0.1:7701`
+- DSH 宿主：隔离 `web` profile `acp-outbound-test`，`0.3.0-rc.4`，监听环回地址
 
 ## 协议探针
 
@@ -31,7 +31,7 @@ stdout 得到合法 JSON-RPC 响应：
 
 通过真实 DSH 工具注册表 `ctx.tools.execute({ calls: [...] })` 调用：
 
-1. `acp_sessions(status)`：`ok:true`；默认 agent `hermes`；`permission:"allow"`；`cwd:"/home/hatch"`；`timeoutMs:900000`；`startupTimeoutMs` 已在配置中设为 60000。
+1. `acp_sessions(status)`：`ok:true`；默认 agent `hermes`；`permission:"allow"`；`cwd:"<REMOTE_HOME>"`；`timeoutMs:900000`；`startupTimeoutMs` 已在配置中设为 60000。
 2. `acp_run(prompt:"用一句话说明你能做什么。请只回答一句话。")`：
    - `ok:true`，`fresh:true`，`stopReason:"end_turn"`
    - `text:"我是 Hermes，能帮你查资料、写代码、操作浏览器与终端、处理文件和邮件、做调研分析，并记住你的偏好以持续协助。"`
@@ -41,13 +41,13 @@ stdout 得到合法 JSON-RPC 响应：
 4. 第二次 `acp_chat(name:"real-hermes", prompt:"我刚才让你记住的数字是多少？只回复数字。")`：
    - `ok:true`，`reused:true`，同一个 `sessionId`
    - `text:"42"`，`elapsedMs:6188`
-5. `acp_sessions(list)`：显示 `real-hermes` 会话，`live:true`，`cwd:"/home/hatch"`。
+5. `acp_sessions(list)`：显示 `real-hermes` 会话，`live:true`，`cwd:"<REMOTE_HOME>"`。
 
 `REUSE_CHECK=true`。
 
 ## 清理
 
-- 隔离宿主端口 7701 已关闭。
+- 隔离宿主已关闭。
 - 早期探针遗留的 4 个 SSH 进程已终止。
 - 真实验收产生的 `<DSH_HOME>\acp-outbound\sessions.json` 已删除。
 - 桌面正式 `desktop` profile 未安装、未改动、未重启。
