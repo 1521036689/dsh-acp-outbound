@@ -6,6 +6,7 @@ import test from 'node:test';
 import { buildChildEnv } from '../src/acp-client.js';
 import { createCollector } from '../src/collector.js';
 import { DEFAULTS, normalizeConfig, resolveInitialConfig } from '../src/config.js';
+import { failureResult } from '../src/errors.js';
 import { truncateUtf8 } from '../src/text.js';
 
 test('config fills safe defaults and maps reject alias to deny', () => {
@@ -130,4 +131,11 @@ test('child env scrubs ambient credentials but keeps transport basics and explic
     DEEPSEEK_API_KEY: 'explicit-key',
     EXTRA: '1',
   });
+});
+
+test('failureResult tolerates a missing start time', () => {
+  const result = failureResult(new Error('boom'), undefined);
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, 'acp_error');
+  assert.equal(result.elapsedMs, 0);
 });

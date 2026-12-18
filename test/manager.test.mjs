@@ -336,3 +336,12 @@ test('empty agent configuration reports acp_not_configured instead of throwing',
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('missing call timeout is rejected before any child process starts', async t => {
+  const env = createTestEnv();
+  t.after(() => env.cleanup());
+  const result = await env.manager.run({ prompt: 'hello', timeout_s: Number.NaN });
+  assert.equal(result.ok, false);
+  assert.equal(result.error.code, 'acp_invalid_args');
+  assert.equal(env.manager.live.size, 0);
+});

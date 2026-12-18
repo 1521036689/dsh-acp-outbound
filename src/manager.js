@@ -272,6 +272,7 @@ export class AcpOutboundManager {
   }
 
   async _promptEntry(entry, agent, prompt, timeoutMs, signal) {
+    const wasBusy = entry.busy === true;
     entry.busy = true;
     if (entry.timer) {
       clearTimeout(entry.timer);
@@ -284,7 +285,7 @@ export class AcpOutboundManager {
         maxOutputBytes: agent.maxOutputBytes,
       });
     } finally {
-      entry.busy = false;
+      if (!wasBusy || this.live.get(entry.key) !== entry) entry.busy = false;
       entry.lastUsedAt = Date.now();
       if (!entry.ephemeral && this.live.get(entry.key) === entry) {
         const record = this.state.sessions[entry.key];
@@ -292,10 +293,10 @@ export class AcpOutboundManager {
           record.lastUsedAt = entry.lastUsedAt;
           this._persist();
         }
-        if (entry.client.alive) this._scheduleIdle(entry);
-        else void this._retire(entry, 'exited');
-      }
+      if (entry.client.alive) this._scheduleIdle(entry);
+      else void this._retire(entry, 'exited');
     }
+  }
   }
 
   /** One-shot outbound task: fresh session and fresh child, always closed. */
@@ -493,6 +494,38 @@ export class AcpOutboundManager {
       reserved = undefined;
       client = undefined; // owned by entry now
       this._persist();
+
+      // Another concurrent call may have published a live child for this name
+      // while this call was creating its own process. Keep exactly one owner.
+      const raced = this.live.get(key);
+      if (raced && raced !== entry) {
+        if (raced.busy) throw new BridgeError('acp_busy', `Named ACP session ${JSON.stringify(name)} is busy`);
+        if (raced.client.alive) {
+          delete this.state.sessions[key];
+          this._persist();
+          await this._retire(entry, 'raced-start');
+          entry = undefined;
+          flags.reused = true;
+          flags.fresh = false;
+          flags.resumed = false;
+          const result = await this._promptEntry(raced, agent, prompt, timeoutMs, signal);
+          return {
+            ok: true,
+            agent: agentId,
+            name,
+            sessionId: raced.sessionId,
+            reused: true,
+            resumed: false,
+            fresh: false,
+            stopReason: result.stopReason,
+            text: result.text,
+            truncated: result.truncated,
+            elapsedMs: Date.now() - started,
+            permissions: result.permissions,
+          };
+        }
+        await this._retire(raced, 'raced-dead');
+      }
 
       const result = await this._promptEntry(entry, agent, prompt, timeoutMs, signal);
       return {

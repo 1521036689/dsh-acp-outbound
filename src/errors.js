@@ -39,10 +39,11 @@ export function failureResult(error, startedAt, extra = {}) {
   if (isAbortError(error)) throw error;
   const code = typeof error?.code === 'string' && error.code ? error.code : 'acp_error';
   const message = clipMessage(error?.message || String(error));
+  const elapsedMs = Number.isFinite(startedAt) ? Math.max(0, Date.now() - startedAt) : 0;
   const result = {
     ok: false,
     error: { code, message },
-    elapsedMs: Math.max(0, Date.now() - startedAt),
+    elapsedMs,
   };
   if (typeof error?.stderrTail === 'string' && error.stderrTail.trim()) {
     result.error.stderrTail = clipMessage(error.stderrTail, 1000);

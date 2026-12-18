@@ -442,6 +442,9 @@ export class AcpClient {
   async prompt(sessionId, text, { timeoutMs, signal, maxOutputBytes = 32_768 } = {}) {
     throwIfAborted(signal);
     if (this.active) throw new BridgeError('acp_busy', 'ACP child already has an active prompt');
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+      throw new BridgeError('acp_config_error', 'ACP prompt requires a positive finite timeoutMs');
+    }
     const collector = createCollector(maxOutputBytes);
     const before = { ...this.permissions };
     this.active = { sessionId, collector };
