@@ -106,7 +106,46 @@ test('collector caps retained bytes and reports truncation', () => {
   assert.equal(snap.totalBytes, 11);
   const exact = createCollector(6);
   exact.push('汉字');
-  assert.deepEqual(exact.snapshot(), { text: '汉字', truncated: false, bytes: 6, totalBytes: 6 });
+  const exactSnap = exact.snapshot();
+  assert.equal(exactSnap.text, '汉字');
+  assert.equal(exactSnap.truncated, false);
+  assert.equal(exactSnap.bytes, 6);
+  assert.equal(exactSnap.totalBytes, 6);
+});
+
+test('collector records bounded activity counters without retaining non-answer text', () => {
+  const collector = createCollector(100);
+  collector.push('final');
+  collector.note('thought');
+  collector.note('tool');
+  collector.note('tool-update');
+  collector.note('command');
+  const snap = collector.snapshot();
+  assert.equal(snap.text, 'final');
+  assert.deepEqual(snap.activity, { thoughtChunks: 1, toolCalls: 1, toolUpdates: 1, commands: 1 });
+  assert.deepEqual(collector.snapshot().activity, snap.activity);
+});
+
+test('config accepts and validates MCP server declarations', () => {
+  const cfg = normalizeConfig({
+    agents: {
+      a: {
+        command: 'x',
+        mcpServers: [
+          { name: 'local', command: 'node', args: ['server.js'], env: { TOKEN: 'value' } },
+          { name: 'remote', url: 'http://127.0.0.1:9000/mcp', headers: { Authorization: 'Bearer x' } },
+        ],
+      },
+    },
+  });
+  assert.deepEqual(cfg.agents.a.mcpServers, [
+    { name: 'local', command: 'node', args: ['server.js'], env: { TOKEN: 'value' } },
+    { name: 'remote', url: 'http://127.0.0.1:9000/mcp', headers: { Authorization: 'Bearer x' } },
+  ]);
+  assert.throws(
+    () => normalizeConfig({ agents: { a: { command: 'x', mcpServers: [{ name: 'bad', args: [1] }] } } }),
+    error => error.code === 'acp_config_error',
+  );
 });
 
 test('child env scrubs ambient credentials but keeps transport basics and explicit env', () => {

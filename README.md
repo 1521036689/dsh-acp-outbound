@@ -137,9 +137,9 @@ npm pack        # 校验打包清单
 
 ## 明确的限制与未验项
 
-- 仅文本提示词；不支持图片、内嵌资源、MCP servers 随会话下发、客户端文件系统/终端能力、`authenticate`、模式切换等扩展。
-- 不呈现远端流式输出、工具卡、思考过程或审批 UI；`acp_run`/`acp_chat` 都等远端轮次结束后返回最终文本。
+- 提示词本体仍是文本；不直接把 DSH 的图片/内嵌资源转成 ACP 图片块，但 Hermes 实测已公告 `promptCapabilities.image:true`。MCP servers 已可随每个 ACP 会话下发：在 agent 配置中写 `mcpServers`（stdio 的 `command/args/env` 或 HTTP 的 `url/headers`），会原样传给 `session/new` / `session/load`。客户端文件系统、终端、`authenticate`、模式切换等扩展能力仍未实现。
+- 不呈现远端流式输出、工具卡、思考过程或审批 UI；`acp_run`/`acp_chat` 都等远端轮次结束后返回最终文本。但已增加**有界活动摘要**：返回结果中的 `activity` 只统计远端 thought/tool/tool-update/command 的次数，不保留其文本，不进入 DSH 上下文正文。
 - 远端权限由 agent 配置的 `deny`/`allow` 策略自动回答，没有人工逐项确认。
 - 远端上下文能否跨重启延续取决于远端 ACP 实现是否支持 `session/load`；失败时按设计回退新会话并丢失旧上下文，返回 `fresh:true`、`resumed:false`。
 - 若 `session/cancel` 后 agent 不结算，会升级到终止子进程；远端自身是否会继续运行取决于其收到 EOF/断开后的行为。
-- 尚未与真实 Hermes 主机、Tailscale SSH 或桌面 rc.4 实机加载做端到端验收；首次实机前不要视为生产就绪。
+- 已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收；桌面 `desktop` profile 已安装并启动，但尚未在桌面 GUI 中由模型自主发起 function calling 验收。

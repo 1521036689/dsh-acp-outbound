@@ -9,9 +9,9 @@
 - 公开仓库：`https://github.com/1521036689/dsh-acp-outbound`
 - 默认分支：`main`
 - 功能分支：`feat/outbound-acp-bridge`
-- 当前提交：`4560ae9 fix: harden timeout, elapsed time and raced session ownership`
+- 当前版本：`0.1.1`
 - 本地插件目录：`D:\project1\dsh-acp-outbound`
-- 本地安装包：`D:\project1\dsh-acp-outbound\dsh-acp-outbound-0.1.0.tgz`（修复后重新打包，28,003 B）
+- 本地安装包：`D:\project1\dsh-acp-outbound\dsh-acp-outbound-0.1.1.tgz`（30,962 B）
 - 已安装到本地桌面 `desktop` profile，并启动桌面应用以加载插件。
 - 桌面 profile 安装前备份：`C:\Users\Lenovo\.dsh\backup\desktop-pre-acp-outbound-20261218-1719`
 
@@ -34,6 +34,13 @@
 4. `manager.chat()` 修复同名会话并发启动时的所有权竞态：只保留一个 live 子进程，输掉竞态的新进程被关闭，会话映射和调用结果对齐实际 owner。
 
 回归：`npm run check` 通过；`npm test` 25/25 通过。
+
+### 0.1.1 补齐「限制前两项」
+
+1. 提示词与 MCP：工具参数仍保持文本，但 agent 配置新增 `mcpServers`，支持 stdio（`command/args/env`）与 HTTP（`url/headers`）声明，原样传给 `session/new` 与 `session/load`。真实 Hermes 已公告 `promptCapabilities.image:true`，但 DSH 图片块到 ACP 图片块的转换仍未实现。
+2. 活动摘要：保留有界 `activity` 计数（thought/tool/tool-update/command），不保留其文本；DH 上下文不接收远端思考、工具卡或命令正文。流式 UI/审批 UI 仍未实现。
+
+回归：`npm test` 29/29 通过。隔离 `web` profile 加载 0.1.1 后，三个工具仍注册成功，`acp_sessions(status)` 调用成功。
 
 ## 验收摘要
 

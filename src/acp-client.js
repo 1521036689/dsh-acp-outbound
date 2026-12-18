@@ -349,8 +349,17 @@ export class AcpClient {
     if (!isObject(update)) return;
     if (update.sessionUpdate === 'agent_message_chunk') {
       for (const text of extractText(update.content)) active.collector.push(text);
+    } else if (update.sessionUpdate === 'agent_thought_chunk') {
+      active.collector.note('thought');
+    } else if (update.sessionUpdate === 'tool_call') {
+      active.collector.note('tool');
+    } else if (update.sessionUpdate === 'tool_call_update') {
+      active.collector.note('tool-update');
+    } else if (update.sessionUpdate === 'command' || update.sessionUpdate === 'command_execution') {
+      active.collector.note('command');
     }
-    // Thought chunks, tool cards, plans and usage updates are intentionally dropped.
+    // Thought/tool/command text is not copied into the answer; only the small
+    // activity counters above are retained.
   }
 
   _write(message) {
@@ -416,8 +425,9 @@ export class AcpClient {
   }
 
   async newSession(cwd, options = {}) {
+    const mcpServers = Array.isArray(options.mcpServers) ? options.mcpServers : [];
     const result = await this._boundedRequest(
-      this.request('session/new', { cwd, mcpServers: [] }),
+      this.request('session/new', { cwd, mcpServers }),
       { ...options, label: 'ACP session/new' },
     );
     if (!isObject(result) || typeof result.sessionId !== 'string' || result.sessionId === '') {
@@ -427,8 +437,9 @@ export class AcpClient {
   }
 
   async loadSession(sessionId, cwd, options = {}) {
+    const mcpServers = Array.isArray(options.mcpServers) ? options.mcpServers : [];
     await this._boundedRequest(
-      this.request('session/load', { sessionId, cwd, mcpServers: [] }),
+      this.request('session/load', { sessionId, cwd, mcpServers }),
       { ...options, label: 'ACP session/load' },
     );
   }
@@ -477,6 +488,7 @@ export class AcpClient {
           text: snap.text,
           truncated: snap.truncated,
           bytes: snap.bytes,
+          activity: snap.activity,
           permissions: {
             allowed: this.permissions.allowed - before.allowed,
             denied: this.permissions.denied - before.denied,

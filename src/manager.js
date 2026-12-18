@@ -194,6 +194,7 @@ export class AcpOutboundManager {
       cancelGraceMs: this.config.cancelGraceMs,
       eofGraceMs: agent.eofGraceMs,
       killGraceMs: agent.killGraceMs,
+      mcpServers: agent.mcpServers ?? [],
     });
     try {
       await client.start({ timeoutMs: this.config.startupTimeoutMs, signal });
@@ -319,7 +320,11 @@ export class AcpOutboundManager {
       throwIfAborted(signal);
       client = await this._openClient(agentId, { signal });
       throwIfAborted(signal);
-      const sessionId = await client.newSession(cwd, { timeoutMs: this.config.startupTimeoutMs, signal });
+      const sessionId = await client.newSession(cwd, {
+        timeoutMs: this.config.startupTimeoutMs,
+        signal,
+        mcpServers: agent.mcpServers ?? [],
+      });
       throwIfAborted(signal);
 
       entry = {
@@ -352,6 +357,7 @@ export class AcpOutboundManager {
         stopReason: result.stopReason,
         text: result.text,
         truncated: result.truncated,
+        activity: result.activity,
         elapsedMs: Date.now() - started,
         permissions: result.permissions,
       };
@@ -451,7 +457,11 @@ export class AcpOutboundManager {
       let sessionId;
       if (record?.sessionId && client.supportsLoad) {
         try {
-          await client.loadSession(record.sessionId, cwd, { timeoutMs: this.config.startupTimeoutMs, signal });
+          await client.loadSession(record.sessionId, cwd, {
+            timeoutMs: this.config.startupTimeoutMs,
+            signal,
+            mcpServers: agent.mcpServers ?? [],
+          });
           sessionId = record.sessionId;
           flags.resumed = true;
         } catch (error) {
@@ -461,7 +471,11 @@ export class AcpOutboundManager {
         }
       }
       if (!sessionId) {
-        sessionId = await client.newSession(cwd, { timeoutMs: this.config.startupTimeoutMs, signal });
+        sessionId = await client.newSession(cwd, {
+          timeoutMs: this.config.startupTimeoutMs,
+          signal,
+          mcpServers: agent.mcpServers ?? [],
+        });
         flags.fresh = true;
       }
       throwIfAborted(signal);
@@ -520,6 +534,7 @@ export class AcpOutboundManager {
             stopReason: result.stopReason,
             text: result.text,
             truncated: result.truncated,
+            activity: result.activity,
             elapsedMs: Date.now() - started,
             permissions: result.permissions,
           };
@@ -539,6 +554,7 @@ export class AcpOutboundManager {
         stopReason: result.stopReason,
         text: result.text,
         truncated: result.truncated,
+        activity: result.activity,
         elapsedMs: Date.now() - started,
         permissions: result.permissions,
       };

@@ -44,9 +44,8 @@ function askClient(method, params) {
   });
 }
 
-async function handlePrompt(id, params) {
+async function handlePrompt(id, params, session) {
   const sessionId = params?.sessionId;
-  const session = sessions.get(sessionId);
   if (!session) {
     fail(id, -32000, `Unknown session ${String(sessionId)}`);
     return;
@@ -108,6 +107,33 @@ async function handlePrompt(id, params) {
   }
   if (text === 'EXIT') {
     process.exit(3);
+  }
+  if (text === 'ACTIVITY') {
+    notify('session/update', {
+      sessionId,
+      update: { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'THOUGHT_MUST_NOT_LEAK' } },
+    });
+    notify('session/update', {
+      sessionId,
+      update: { sessionUpdate: 'tool_call', toolCallId: 'tool-1', title: 'TOOL_CARD_MUST_NOT_LEAK', status: 'in_progress' },
+    });
+    notify('session/update', {
+      sessionId,
+      update: { sessionUpdate: 'tool_call_update', toolCallId: 'tool-1', status: 'completed' },
+    });
+    notify('session/update', {
+      sessionId,
+      update: { sessionUpdate: 'command_execution', command: 'echo COMMAND_MUST_NOT_LEAK', status: 'completed' },
+    });
+    textUpdate(sessionId, 'activity done');
+    reply(id, { stopReason: 'end_turn' });
+    return;
+  }
+  if (text === 'MCP') {
+    const servers = Array.isArray(session?.mcpServers) ? session.mcpServers : [];
+    textUpdate(sessionId, `mcp:${servers.map(server => server.name).join(',')}`);
+    reply(id, { stopReason: 'end_turn' });
+    return;
   }
   if (text === 'BADJSON') {
     process.stdout.write('this is not a JSON-RPC frame\n');
@@ -177,7 +203,7 @@ input.on('line', (line) => {
   }
   if (method === 'session/new') {
     const sessionId = `sess-${process.pid}-${++sessionCounter}`;
-    sessions.set(sessionId, { cwd: params?.cwd, loaded: false });
+    sessions.set(sessionId, { cwd: params?.cwd, mcpServers: params?.mcpServers, loaded: false });
     reply(id, { sessionId });
     return;
   }
@@ -186,12 +212,12 @@ input.on('line', (line) => {
       fail(id, -32002, 'Session not found');
       return;
     }
-    sessions.set(params.sessionId, { cwd: params?.cwd, loaded: true });
+    sessions.set(params.sessionId, { cwd: params?.cwd, mcpServers: params?.mcpServers, loaded: true });
     reply(id, {});
     return;
   }
   if (method === 'session/prompt') {
-    void handlePrompt(id, params);
+    void handlePrompt(id, params, sessions.get(params?.sessionId));
     return;
   }
   if (method === 'session/cancel') {

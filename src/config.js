@@ -60,6 +60,36 @@ function envOption(value, what) {
   return env;
 }
 
+function mcpServersOption(value, what) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw configError(`${what} must be an array of MCP server declarations`);
+  const servers = [];
+  for (const entry of value) {
+    if (!isPlainObject(entry) || typeof entry.name !== 'string' || entry.name.trim() === '') {
+      throw configError(`${what} entries require a non-empty name`);
+    }
+    if (entry.command !== undefined && typeof entry.command !== 'string') {
+      throw configError(`${what}.${entry.name}.command must be a string`);
+    }
+    if (entry.args !== undefined && (!Array.isArray(entry.args) || !entry.args.every(item => typeof item === 'string'))) {
+      throw configError(`${what}.${entry.name}.args must be an array of strings`);
+    }
+    if (entry.env !== undefined) envOption(entry.env, `${what}.${entry.name}.env`);
+    if (entry.url !== undefined && typeof entry.url !== 'string') {
+      throw configError(`${what}.${entry.name}.url must be a string`);
+    }
+    if (entry.headers !== undefined) envOption(entry.headers, `${what}.${entry.name}.headers`);
+    const server = { name: entry.name };
+    if (entry.command !== undefined) server.command = entry.command;
+    if (entry.args !== undefined) server.args = entry.args.slice();
+    if (entry.env !== undefined) server.env = envOption(entry.env, `${what}.${entry.name}.env`);
+    if (entry.url !== undefined) server.url = entry.url;
+    if (entry.headers !== undefined) server.headers = envOption(entry.headers, `${what}.${entry.name}.headers`);
+    servers.push(server);
+  }
+  return servers;
+}
+
 export function defaultStateDir(env = process.env) {
   const home = env.DSH_HOME ? path.resolve(env.DSH_HOME) : path.join(homedir(), '.dsh');
   return path.join(home, 'acp-outbound');
@@ -106,6 +136,7 @@ export function normalizeConfig(raw) {
         args = spec.args.slice();
       }
       const env = envOption(spec.env, `agents.${id}.env`);
+      const mcpServers = mcpServersOption(spec.mcpServers, `agents.${id}.mcpServers`);
       const cwd = spec.cwd === undefined ? undefined : nonEmptyString(spec.cwd, `agents.${id}.cwd`);
       const spawnCwd = spec.spawnCwd === undefined ? process.cwd() : nonEmptyString(spec.spawnCwd, `agents.${id}.spawnCwd`);
       agents[id] = {
@@ -113,6 +144,7 @@ export function normalizeConfig(raw) {
         command,
         args,
         env,
+        mcpServers,
         ...(cwd === undefined ? {} : { cwd }),
         spawnCwd,
         permission: permissionOption(spec.permission, permission),

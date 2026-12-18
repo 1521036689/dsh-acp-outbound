@@ -345,3 +345,30 @@ test('missing call timeout is rejected before any child process starts', async t
   assert.equal(result.error.code, 'acp_invalid_args');
   assert.equal(env.manager.live.size, 0);
 });
+
+test('activity digest reports tool/thought/command counts without leaking their text', async t => {
+  const env = createTestEnv();
+  t.after(() => env.cleanup());
+  const result = await env.manager.run({ prompt: 'ACTIVITY' });
+  assert.equal(result.ok, true);
+  assert.equal(result.text, 'activity done');
+  assert.equal(result.text.includes('THOUGHT_MUST_NOT_LEAK'), false);
+  assert.equal(result.text.includes('TOOL_CARD_MUST_NOT_LEAK'), false);
+  assert.equal(result.text.includes('COMMAND_MUST_NOT_LEAK'), false);
+  assert.deepEqual(result.activity, { thoughtChunks: 1, toolCalls: 1, toolUpdates: 1, commands: 1 });
+});
+
+test('configured MCP servers are passed to session/new', async t => {
+  const env = createTestEnv({
+    agent: {
+      mcpServers: [
+        { name: 'local', command: 'node', args: ['server.js'], env: { TOKEN: 'value' } },
+        { name: 'remote', url: 'http://127.0.0.1:9000/mcp', headers: { Authorization: 'Bearer x' } },
+      ],
+    },
+  });
+  t.after(() => env.cleanup());
+  const result = await env.manager.run({ prompt: 'MCP' });
+  assert.equal(result.ok, true);
+  assert.equal(result.text, 'mcp:local,remote');
+});
