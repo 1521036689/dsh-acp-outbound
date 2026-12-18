@@ -67,6 +67,25 @@ async function handlePrompt(id, params, session) {
     reply(id, { stopReason: 'end_turn' });
     return;
   }
+  if (text.startsWith('LIVE:')) {
+    const rest = text.slice(5);
+    const separator = rest.indexOf(':');
+    const delay = Math.max(0, Number(separator === -1 ? rest : rest.slice(0, separator)) || 0);
+    const tail = separator === -1 ? 'done' : rest.slice(separator + 1);
+    notify('session/update', {
+      sessionId,
+      update: { sessionUpdate: 'agent_thought_chunk', content: { type: 'text', text: 'LIVE_THOUGHT' } },
+    });
+    textUpdate(sessionId, 'EARLY_TEXT ');
+    activePrompt = { id, sessionId, cancelled: false };
+    setTimeout(() => {
+      if (activePrompt?.id !== id || activePrompt.cancelled) return;
+      activePrompt = null;
+      textUpdate(sessionId, tail);
+      reply(id, { stopReason: 'end_turn' });
+    }, delay).unref();
+    return;
+  }
   if (text.startsWith('SLOW:')) {
     const rest = text.slice(5);
     const separator = rest.indexOf(':');

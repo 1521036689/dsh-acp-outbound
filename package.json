@@ -1,6 +1,6 @@
 {
   "name": "dsh-acp-outbound",
-  "version": "0.2.1",
+  "version": "0.2.5",
   "description": "Outbound Agent Client Protocol client for DeepSeek Harness: let DSH drive other ACP agents with bounded output, processes and sessions.",
   "type": "module",
   "license": "MIT",
@@ -32,7 +32,7 @@
   },
   "scripts": {
     "test": "node --test test/unit.test.mjs test/manager.test.mjs test/plugin.test.mjs test/main.test.mjs",
-    "check": "node --check index.js && node --check src/acp-client.js && node --check src/manager.js && node --check src/tools.js"
+    "check": "node --check index.js && node --check main.js && node --check src/acp-client.js && node --check src/manager.js && node --check src/tools.js && node --check src/main/adapter.js && node --check src/main/turn.js"
   },
   "keywords": [
     "deepseek-harness",

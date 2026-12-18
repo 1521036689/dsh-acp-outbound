@@ -31,7 +31,7 @@
 ## 边界
 
 - provider 目前只声明文本输入；不转换 DSH 图片块。
-- 工具调用呈现为 DSH tool-call 块；权限请求作为 reasoning 文本呈现，并按 agent 配置自动允许/拒绝。
+- 0.2.0–0.2.2 曾把远端工具通知呈现为 DSH tool-call 块，0.2.3 已改为非执行性的 reasoning 进度说明；权限请求仍作为 reasoning 文本呈现，并按 agent 配置自动允许/拒绝。
 - 主对话 provider 与工具桥并存，互不影响。
 
 ## 0.2.1 复验：桌面环境回归
@@ -46,3 +46,23 @@
 - `npm test`：34/34 通过。
 
 桌面使用仍要分别选择预设与模型；详见 [`RELEASE-0.2.1.md`](RELEASE-0.2.1.md)。
+
+## 0.2.2 修复：结束块不得覆盖已流出的正文
+
+真实桌面会话 `session-8788dea0-3024-42e1-a251-55aa17db29f2` 的第 3 轮中，ACP 已返回完整正文“你好。有什么我能帮你的？”，原始 `assistant/message` 也记录了对应的 `text-chunks`。旧实现发送的两个 `block-end.block.text` 均为空；DSH 原生 `BlockAssembler` 视结束块为权威值，最终落盘 `content` 为空的 reasoning 与 text 块，但 `finish.kind="stop"`，因此界面表现为思考后正常完成、没有回复。
+
+`0.2.2` 累积实际发出的正文与思考增量，并以完整内容填写结束块。自动化回归锁住两类结束块；真实 Hermes + 原生 `BlockAssembler` 复验的最终正文非空，详见 [`RELEASE-0.2.2.md`](RELEASE-0.2.2.md)。
+
+## 0.2.3 修复：远端工具不得进入 DSH 本地调度
+
+桌面会话 `session-8788dea0-3024-42e1-a251-55aa17db29f2` 的第 7 轮在 0.2.2 下出现 14 个 `UNKNOWN_TOOL`：旧映射把 ACP `tool_call.title`（如 `terminal: ...`、`execute_code: ...`）当作 DSH 工具名并产生 `tool-call` 块，DSH agent loop 随即尝试在本机执行。ACP `tool_call` 与 `tool_call_update` 只是 Hermes 对自身工具执行状态的远端通知，Hermes 已完成真实工具调用并返回了包含结果的正文。
+
+`0.2.3` 将远端工具通知改为独立的非执行性 `reasoning` 进度说明，完全不产出 `tool-call-delta` 或 `tool-call` 块。真实 Hermes 的 `terminal` 实测与原生 `BlockAssembler` 复验见 [`RELEASE-0.2.3.md`](RELEASE-0.2.3.md)。
+
+## 0.2.4 修复：真实用户消息与运行时提醒分离
+
+0.2.3 后观察到当前轮长时间仅有 DSH 通用“深度求索中，用时……”计时条；核对发现该轮没有收到任何助手增量，而前一轮 Hermes 回答的是 DSH 末尾注入的 PTC 环境提醒。真实输入、`runtime-context` 提醒、`ptc-mode` 提醒在 DSH 请求中都是 `role:"user"`，旧提取器误选最后一项。0.2.4 仅取最后一条 `source.kind==="user"` 的消息；真实 Hermes 复验收到 66 条思考增量与143条正文增量并正常结束，详见 [`RELEASE-0.2.4.md`](RELEASE-0.2.4.md)。
+
+## 0.2.5 修复：思考增量边到边交出
+
+0.2.4 的输入提取已正确，但桌面运行态仍只有计时条。进一步定位到 `streamAcpTurn` 在排空通知队列前先 `await client.prompt()`，把全程已到达的思考、正文和工具进度都缓存到整轮结算，UI 因而没有任何实时块。0.2.5 改为启动 prompt 后并发消费队列，首个真实 Hermes 思考增量在 **15506 ms** 交付、整轮 **25941 ms** 完成，证明边生成边交付成立。回归与说明见 [`RELEASE-0.2.5.md`](RELEASE-0.2.5.md)。
