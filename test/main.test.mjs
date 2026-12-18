@@ -67,3 +67,36 @@ test('AcpMainAdapter rejects prompts without a user turn', async () => {
   await adapter.dispose();
 });
 
+test('AcpMainAdapter fallback keeps the full DSH adapter contract without a host-provided base', async t => {
+  const env = createTestEnv();
+  t.after(() => env.cleanup());
+  const adapter = createAcpMainAdapter(env.manager, env.manager.config);
+  try {
+    // The desktop host does not pass its install directory to plugins. The
+    // fallback must still satisfy every default method the host calls.
+    assert.equal(adapter.providerRetryPolicy('acp-mock'), undefined);
+    assert.equal(adapter.imageRequestPricing('acp-mock', 'default'), undefined);
+    const image = { width: 640, height: 480, bytes: 1234 };
+    assert.deepEqual(adapter.imageRequestTarget('acp-mock', 'default', image), {
+      width: 640,
+      height: 480,
+      maxImageBytes: 1234,
+      imageTargetBytes: 1234,
+    });
+    const prepared = await adapter.prepareCall('acp-mock', 'default');
+    assert.deepEqual(prepared.model, { provider: 'acp-mock', id: 'default', name: 'mock', inputModalities: ['text'] });
+    const chunks = [];
+    for await (const chunk of prepared.stream({
+      provider: 'acp-mock',
+      model: 'default',
+      sessionId: 'fallback-contract',
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'hello fallback' }] }],
+    })) chunks.push(chunk);
+    assert.equal(chunks.at(-1).type, 'finish');
+    assert.equal(chunks.at(-1).reason.kind, 'stop');
+    const text = chunks.filter(chunk => chunk.type === 'text-delta').map(chunk => chunk.text).join('');
+    assert.match(text, /^echo\(sess-\d+-\d+\): hello fallback$/);
+  } finally {
+    await adapter.dispose();
+  }
+});

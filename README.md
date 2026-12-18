@@ -2,7 +2,7 @@
 
 让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用（流式文本、思考、工具调用），也可通过工具把一次性任务委派给远端 ACP agent。通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
 
-> 当前版本 `0.2.0`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收，桌面 `desktop` profile 已安装并重启加载。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
+> 当前版本 `0.2.1`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。`0.2.1` 修复了桌面宿主未注入 `DSH_INSTALL_DIR` 时 LLM adapter 注册失败的问题，见 [`RELEASE-0.2.1.md`](docs/RELEASE-0.2.1.md)。
 
 ## 为什么另写一个
 
@@ -19,7 +19,7 @@
 
 0.2.0 起提供两种用法：
 
-1. **主对话模型（推荐）**：在 Agent/智能体预设中选择 `Hermes ACP`，DSH 主对话直接走 ACP，能看到流式文本、思考、工具调用。provider id 为 `acp-<agentId>`，模型 id 为 `default`。
+1. **主对话模型（推荐）**：在 Agent/智能体预设中选择 `Hermes ACP`，再在输入框的模型选择器（或 `/model`）中选择提供方 `hermes` 与模型 `hermes`，DSH 主对话直接走 ACP，能看到流式文本、思考、工具调用。预设只决定 Agent 的插件组合，不会自动切换模型。provider id 为 `acp-<agentId>`，模型 id 为 `default`，显示名默认取 agent 的 `name` 或 `id`。
 2. **工具桥**：保留 `acp_run` / `acp_chat` / `acp_sessions`，用于让 DSH 主模型临时委派任务。
 
 只注册 3 个模型可见工具，数量不随配置的 agent 数量增长：
@@ -51,7 +51,7 @@ npm pack
 安装到桌面版 profile 时注意：
 
 - DSH 桌面版是解包后的 `0.3.0-rc.4`。`desktop` profile 由 Electron 独占，公开 npm CLI 的 `dsh plugin --profile desktop add ...` 可能被拒绝；应使用桌面随包 CLI 包装器或应用内插件入口，并先备份 `~/.dsh/profiles/desktop`。
-- 也可以先在隔离 profile 验证，再装到 `desktop`。`desktop` profile 已安装 0.2.0 并重启；安装前备份在 `~/.dsh/backup/desktop-pre-acp-outbound-020-20261218`。
+- 也可以先在隔离 profile 验证，再装到 `desktop`。`desktop` profile 已安装 0.2.1，重启后加载；安装前备份在 `~/.dsh/backup/desktop-pre-acp-outbound-021-20261218`。
 - 安装后需重启/重新加载 DSH 才会挂载插件行 `acp-outbound`。
 
 ## 配置
@@ -132,7 +132,7 @@ npm pack
 ## 本地开发与测试
 
 ```powershell
-npm test        # 33 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
+npm test        # 34 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
 npm run check   # 入口与核心模块语法检查
 npm pack        # 校验打包清单
 ```
@@ -150,4 +150,4 @@ npm pack        # 校验打包清单
 - 远端权限由 agent 配置的 `deny`/`allow` 策略自动回答，没有人工逐项确认。
 - 远端上下文能否跨重启延续取决于远端 ACP 实现是否支持 `session/load`；失败时按设计回退新会话并丢失旧上下文，返回 `fresh:true`、`resumed:false`。
 - 若 `session/cancel` 后 agent 不结算，会升级到终止子进程；远端自身是否会继续运行取决于其收到 EOF/断开后的行为。
-- 已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收；桌面 `desktop` profile 已安装并启动，但尚未在桌面 GUI 中由模型自主发起 function calling 验收。
+- 已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的工具桥端到端验收。`0.2.1` 在隔离真实 DSH 宿主中验证了无宿主注入环境时的 provider 注册、模型目录与 `llm.stream()` 流式往返，并已对真实 Hermes 收到思考、文本与正常结束块；桌面 GUI 中选择预设与模型后的人工对话体验仍需在重启后确认。

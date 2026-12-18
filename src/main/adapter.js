@@ -19,8 +19,16 @@ function providerOf(agent) {
  */
 class DefaultLlmAdapter {
   providerInfo(provider) { return { id: provider, name: provider }; }
+  providerRetryPolicy() { return undefined; }
+  imageRequestPricing() { return undefined; }
+  imageRequestTarget(_provider, _model, image) {
+    return { width: image.width, height: image.height, maxImageBytes: image.bytes, imageTargetBytes: image.bytes };
+  }
   async listModels() { return []; }
   async resolveModel(provider, model) { return { provider, id: model, name: model }; }
+  async prepareCall(provider, model, signal) {
+    return { model: await this.resolveModel(provider, model, signal), stream: options => this.stream(options) };
+  }
 }
 
 export function createAcpMainAdapter(manager, config, options = {}) {
