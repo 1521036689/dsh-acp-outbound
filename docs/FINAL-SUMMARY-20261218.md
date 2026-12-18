@@ -10,10 +10,10 @@
 - 默认分支：`main`
 - 功能分支：`feat/outbound-acp-bridge`
 - 当前版本：`0.2.0`
-- 本地插件目录：`D:\project1\dsh-acp-outbound`
-- 本地安装包：`D:\project1\dsh-acp-outbound\dsh-acp-outbound-0.2.0.tgz`
+- 本地插件目录：`<PLUGIN_DIR>`
+- 本地安装包：`<PLUGIN_DIR>\dsh-acp-outbound-0.2.0.tgz`
 - 已安装到本地桌面 `desktop` profile，并启动桌面应用以加载插件。
-- 桌面 profile 安装前备份：`C:\Users\Lenovo\.dsh\backup\desktop-pre-acp-outbound-020-20261218`
+- 桌面 profile 安装前备份：`<DSH_HOME>\backup\desktop-pre-acp-outbound-020-20261218`
 
 ## 关键代码
 
@@ -65,9 +65,9 @@
 
 ### 真实 Hermes ACP
 
-配置：`C:\Users\Lenovo\.dsh\acp-outbound.json`。
+配置：`<DSH_HOME>\acp-outbound.json`。
 
-- SSH：`127.0.0.1:2222`，私钥 `C:\Users\Lenovo\.ssh\hermes_acp`，`BatchMode=yes`，`permission:"allow"`。
+- SSH：`<SSH_HOST>:<SSH_PORT>`，私钥 `<SSH_DIR>\<SSH_KEY>`，`BatchMode=yes`，`permission:"allow"`。
 - 强制命令脚本已能启动 Hermes ACP。
 - ACP initialize 响应：`hermes-agent 1.0.3`，协议 1，`loadSession:true`。
 - 真实 `acp_run` 回答了自我介绍问题。
@@ -82,10 +82,10 @@
 
 ```powershell
 $env:ELECTRON_RUN_AS_NODE='1'
-& 'E:\DeepSeek Harness\DeepSeek Harness.exe' `
+& '<DESKTOP_EXE>' `
   --expose-internals `
-  'E:\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js' `
-  plugin --profile desktop add 'D:\project1\dsh-acp-outbound\dsh-acp-outbound-0.2.0.tgz' `
+  '<DESKTOP_CLI>' `
+  plugin --profile desktop add '<PLUGIN_DIR>\dsh-acp-outbound-0.2.0.tgz' `
   --allow-build=dsh-acp-outbound --config.confirmModulesPurge=false
 ```
 

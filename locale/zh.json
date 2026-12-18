@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hermes ACP 桥",
+    "description": "让 DSH 驱动 Hermes 等 ACP 智能体：可把 Hermes 作为主对话模型，查看流式文本、思考与工具调用；也可用 acp_run、acp_chat、acp_sessions 委派任务。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

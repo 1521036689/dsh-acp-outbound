@@ -4,17 +4,17 @@
 
 ## 已完成
 
-- 按用户提供内容写入 `C:\Users\Lenovo\.dsh\acp-outbound.json`（此前无同名文件，无需备份覆盖）。
+- 按用户提供内容写入 `<DSH_HOME>\acp-outbound.json`（此前无同名文件，无需备份覆盖）。
 - 用插件自身的 `resolveInitialConfig` + `normalizeConfig` 校验：
   - `defaultAgent = hermes`
   - `command = ssh`
-  - `args` 完整读到你给的 argv（`-T -p 2222 -i C:\Users\Lenovo\.ssh\hermes_acp -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new root@127.0.0.1`）
+  - `args` 完整读到你给的 argv（`-T -p <SSH_PORT> -i <SSH_DIR>\<SSH_KEY> -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new <SSH_USER>@<SSH_HOST>`）
   - `cwd = /home/hatch`
   - `permission = allow`
   - `startupTimeoutMs = 60000`，agent `timeoutMs = 900000`
-- `127.0.0.1:2222` TCP 可连，sshd 在线；用 `ssh -vvv` 验证：
+- `<SSH_HOST>:<SSH_PORT>` TCP 可连，sshd 在线；用 `ssh -vvv` 验证：
   - 远端为 `OpenSSH_9.6p1 Ubuntu-3ubuntu13.20`
-  - ED25519 key `hermes_acp` 被接受并认证成功
+  - ED25519 key `<SSH_KEY>` 被接受并认证成功
   - 远端日志明确显示 `/home/hatch/workspace/hermes-acp-tunnel/ssh/authorized_keys:1: key options: command user-rc`，即强制命令已生效
 
 ## 阻塞点

@@ -24,7 +24,7 @@
 
 ## 桌面
 
-- 桌面 `desktop` profile 已升级到 0.2.0，备份 `C:\Users\Lenovo\.dsh\backup\desktop-pre-acp-outbound-020-20261218`。
+- 桌面 `desktop` profile 已升级到 0.2.0，备份 `<DSH_HOME>\backup\desktop-pre-acp-outbound-020-20261218`。
 - 已重启桌面应用加载 0.2.0。
 - 尚需在桌面 GUI 中选择 `Hermes ACP` 预设做人工端到端体验验收。
 

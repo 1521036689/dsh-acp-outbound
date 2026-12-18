@@ -4,8 +4,8 @@
 
 ## 环境
 
-- 配置：`C:\Users\Lenovo\.dsh\acp-outbound.json`
-- 本机 SSH：`127.0.0.1:2222`，私钥 `C:\Users\Lenovo\.ssh\hermes_acp`，`BatchMode=yes`
+- 配置：`<DSH_HOME>\acp-outbound.json`
+- 本机 SSH：`<SSH_HOST>:<SSH_PORT>`，私钥 `<SSH_DIR>\<SSH_KEY>`，`BatchMode=yes`
 - 远端：强制命令脚本 `/home/hatch/workspace/hermes-acp-tunnel/run-hermes-acp.sh`
 - 远端 Hermes ACP：`agentInfo.name=hermes-agent`，`version=1.0.3`
 - ACP 协议版本：1；`agentCapabilities.loadSession=true`，`promptCapabilities.image=true`
@@ -49,7 +49,7 @@ stdout 得到合法 JSON-RPC 响应：
 
 - 隔离宿主端口 7701 已关闭。
 - 早期探针遗留的 4 个 SSH 进程已终止。
-- 真实验收产生的 `C:\Users\Lenovo\.dsh\acp-outbound\sessions.json` 已删除。
+- 真实验收产生的 `<DSH_HOME>\acp-outbound\sessions.json` 已删除。
 - 桌面正式 `desktop` profile 未安装、未改动、未重启。
 
 ## 结论

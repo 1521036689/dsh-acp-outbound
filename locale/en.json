@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hermes ACP bridge",
+    "description": "Drive ACP agents such as Hermes from DSH. Use Hermes as a main-conversation model with streamed text, reasoning and tool calls, or delegate tasks through acp_run, acp_chat and acp_sessions.",
+    "detail": "docs/DETAIL.md"
+  }
+}

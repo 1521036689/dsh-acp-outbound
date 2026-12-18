@@ -42,7 +42,7 @@
 先在插件目录自检和打包：
 
 ```powershell
-cd D:\project1\dsh-acp-outbound
+cd <PLUGIN_DIR>
 npm test
 npm run check
 npm pack
@@ -99,7 +99,7 @@ npm pack
 3. 远端 `hermes acp` 子命令可用；Hermes 的 ACP 是 stdio 协议，由 SSH 承载。
 4. Tailnet ACL 只允许本机到 Hermes 主机的 SSH；不要为它开公网端口或 Funnel。
 
-本机真实 Hermes 隧道已验收：SSH 本地 `127.0.0.1:2222` 转发到远端，强制命令进入 `hermes acp`，并已完成 initialize、一次性任务与命名多轮会话测试。详见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
+本机真实 Hermes 隧道已验收：SSH 本地 `<SSH_HOST>:<SSH_PORT>` 转发到远端，强制命令进入 `hermes acp`，并已完成 initialize、一次性任务与命名多轮会话测试。详见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
 
 ## 资源占用控制
 

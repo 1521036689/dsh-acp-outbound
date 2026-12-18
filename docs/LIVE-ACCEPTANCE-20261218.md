@@ -5,8 +5,8 @@
 ## 环境
 
 - 全局 DSH CLI：`0.3.0-rc.4`
-- 隔离 profile：`web` 模板 → `C:\Users\Lenovo\.dsh\profiles\acp-outbound-test`（备份 `C:\Users\Lenovo\.dsh\backup-acp-outbound-test-20261218`）
-- 另一个隔离 profile：`headless` 模板 → `C:\Users\Lenovo\.dsh\profiles\acp-outbound-headless`（备份 `C:\Users\Lenovo\.dsh\backup-acp-outbound-headless-20261218`）
+- 隔离 profile：`web` 模板 → `<DSH_HOME>\profiles\acp-outbound-test`（备份 `<DSH_HOME>\backup-acp-outbound-test-20261218`）
+- 另一个隔离 profile：`headless` 模板 → `<DSH_HOME>\profiles\acp-outbound-headless`（备份 `<DSH_HOME>\backup-acp-outbound-headless-20261218`）
 - 安装包：本仓库 `dsh-acp-outbound-0.1.0.tgz`（24,450 B）
 - 被驱动 agent：仓库内 `test/fixtures/mock-acp-agent.mjs`（真实子进程、真实 ACP v1 JSON-RPC stdio，非 mock 函数）
 - 真实宿主启动：调用 `dsh-app-boot` 的 `runProfile`，不经过某个特定会话/预设的 LLM 路由
