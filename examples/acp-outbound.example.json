@@ -1,0 +1,27 @@
+{
+  "agents": {
+    "hermes": {
+      "command": "ssh",
+      "args": [
+        "-T",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=10",
+        "hermes-box.tailnet-name.ts.net",
+        "hermes",
+        "acp",
+        "--accept-hooks"
+      ],
+      "cwd": "/home/you/work",
+      "permission": "deny",
+      "timeoutMs": 900000
+    }
+  },
+  "maxConcurrent": 2,
+  "maxSessions": 32,
+  "idleMs": 600000,
+  "maxOutputBytes": 32768,
+  "maxPromptBytes": 65536,
+  "timeoutMs": 300000
+}

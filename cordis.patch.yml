@@ -1,0 +1,6 @@
+# Bundle layer: register one DSH tool plugin. The default profile row carries
+# no credentials. Configure agents either in the profile row's config or in
+# ~/.dsh/acp-outbound.json (see README.md).
+- insert:
+    - id: acp-outbound
+      name: dsh-acp-outbound
