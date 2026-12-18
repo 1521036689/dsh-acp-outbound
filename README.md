@@ -1,8 +1,8 @@
 # dsh-acp-outbound
 
-让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用（流式文本、思考与远端工具进度），也可通过工具把一次性任务委派给远端 ACP agent。通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
+让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用，在生成期间实时显示流式文本、思考与远端工具进度；也可通过工具把一次性任务委派给远端 ACP agent。通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
 
-> 当前版本 `0.2.5`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。`0.2.5` 修复主对话适配器等待整轮结束才交出思考增量的问题，见 [`RELEASE-0.2.5.md`](docs/RELEASE-0.2.5.md)。
+> 当前版本 `0.2.5`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收与桌面 GUI 实机确认。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议、资源控制与主对话流式适配，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)、[`REAL-HERMES-ACCEPTANCE-20261218.md`](docs/REAL-HERMES-ACCEPTANCE-20261218.md)。`0.2.5` 是 `0.2.1` 之后连续修复的汇总发布：正文与思考结束块完整落盘、远端工具进度非执行化、只发送真实用户消息、思考与正文增量在生成期间实时交付，见 [`RELEASE-0.2.5.md`](docs/RELEASE-0.2.5.md)。
 
 ## 为什么另写一个
 
@@ -132,12 +132,12 @@ npm pack
 ## 本地开发与测试
 
 ```powershell
-npm test        # 35 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
+npm test        # 36 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
 npm run check   # 入口与核心模块语法检查
 npm pack        # 校验打包清单
 ```
 
-测试覆盖：配置缺省与拒绝非法上限、UTF-8 截断、环境清理；一次性往返与子进程关闭；热复用、手动关闭、冷 `session/load` 恢复、拒绝 load 后回退新会话、映射持久化；权限默认拒绝/显式允许；输出字节上限；超时宽限后强杀；`AbortError` 清理；并发忙拒绝；空闲回收；`maxSessions` LRU 淘汰；进程异常退出与脏 stdout；参数校验与删除/重置；以及通过插件入口的 3 工具注册和执行。
+测试覆盖：配置缺省与拒绝非法上限、UTF-8 截断、环境清理；一次性往返与子进程关闭；热复用、手动关闭、冷 `session/load` 恢复、拒绝 load 后回退新会话、映射持久化；权限默认拒绝/显式允许；输出字节上限；超时宽限后强杀；`AbortError` 清理；并发忙拒绝；空闲回收；`maxSessions` LRU 淘汰；进程异常退出与脏 stdout；参数校验与删除/重置；以及通过插件入口的 3 工具注册和执行。主对话另有 7 项回归，覆盖结束块权威完整文本、远端工具进度不进本地执行链、筛选真实用户消息和增量实时交付。
 
 此外已用桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验上述 3 个工具的参数、输出 schema 和投影结果；真实 DSH 宿主中已挂载并调用验证。
 
@@ -150,4 +150,4 @@ npm pack        # 校验打包清单
 - 远端权限由 agent 配置的 `deny`/`allow` 策略自动回答，没有人工逐项确认。
 - 远端上下文能否跨重启延续取决于远端 ACP 实现是否支持 `session/load`；失败时按设计回退新会话并丢失旧上下文，返回 `fresh:true`、`resumed:false`。
 - 若 `session/cancel` 后 agent 不结算，会升级到终止子进程；远端自身是否会继续运行取决于其收到 EOF/断开后的行为。
-- 已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的工具桥端到端验收。`0.2.1` 验证 provider 注册与流式往返；`0.2.2` 验证正文结束块完整；`0.2.3` 验证远端工具不进入本地执行链；`0.2.4` 验证只发送真实用户消息；`0.2.5` 实测思考增量在整轮完成前约 10 秒已逐个交给下游，完整结束块与正文随后正常到达。桌面 GUI 重启后的人工体验待确认。
+- 已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的工具桥端到端验收。`0.2.1` 验证 provider 注册与流式往返；`0.2.2` 验证正文结束块完整；`0.2.3` 验证远端工具不进入本地执行链；`0.2.4` 验证只发送真实用户消息；`0.2.5` 实测思考增量在整轮完成前约 10 秒已逐个交给下游，完整结束块与正文随后正常到达。完整重启桌面宿主后，真实 GUI 已确认整轮约 20.154 秒，最终显示正确正文与 DSH 原生可展开的“已完成分析”思考行。
