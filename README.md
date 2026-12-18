@@ -17,6 +17,11 @@
 
 ## 能力与工具
 
+0.2.0 起提供两种用法：
+
+1. **主对话模型（推荐）**：在 Agent/智能体预设中选择 `Hermes ACP`，DSH 主对话直接走 ACP，能看到流式文本、思考、工具调用。provider id 为 `acp-<agentId>`，模型 id 为 `default`。
+2. **工具桥**：保留 `acp_run` / `acp_chat` / `acp_sessions`，用于让 DSH 主模型临时委派任务。
+
 只注册 3 个模型可见工具，数量不随配置的 agent 数量增长：
 
 | 工具 | 用途 | 占用控制 |

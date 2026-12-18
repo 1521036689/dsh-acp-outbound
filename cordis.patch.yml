@@ -4,3 +4,13 @@
 - insert:
     - id: acp-outbound
       name: dsh-acp-outbound
+    - id: acp-main-adapter
+      name: dsh-acp-outbound/main
+    - id: preset-hermes-acp
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: hermes-acp
+        name: Hermes ACP
+        description: 'Drive the configured outbound ACP agent as the main conversation model.'
+        order: 15
+        plugins: []
