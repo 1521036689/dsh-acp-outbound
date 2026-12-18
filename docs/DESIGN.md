@@ -1,6 +1,6 @@
-# 设计说明：出站 ACP 桥（v0.1.0）
+# 设计说明：出站 ACP 工具桥（v0.1.0 历史基线）
 
-日期：2026-12-18。范围：DSH 作为 ACP 客户端操控其他 ACP 智能体；不修改 DSH 宿主。
+日期：2026-12-18。范围：DSH 作为 ACP 客户端操控其他 ACP 智能体的工具桥基线；不修改 DSH 宿主。**这是 0.1.x 的历史设计文档；0.2.0 起主对话模式见 `docs/superpowers/specs/2026-12-18-acp-main-conversation-design.md` 与 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`。**
 
 ## 目标与非目标
 
@@ -40,4 +40,4 @@
 
 ## 验收
 
-`npm test` 的 23 个用例以模拟 ACP 代理验证上述行为，另有语法检查与 `npm pack` 清单校验。未做真实 Hermes、真实 Tailscale SSH、桌面 rc.4 profile 安装加载的端到端验收；这些必须在安装前/后以隔离 profile 和真实主机补齐。
+`npm test` 的 23 个用例以模拟 ACP 代理验证上述历史基线行为，另有语法检查与 `npm pack` 清单校验。本文属于 0.1.x 历史设计，不代表当前验收状态。当前已完成真实 Hermes、Tailscale SSH、桌面 rc.4 安装加载与主对话模式验收，见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`、`docs/MAIN-CONVERSATION-ACCEPTANCE.md` 与 `docs/FINAL-SUMMARY-20261218.md`。

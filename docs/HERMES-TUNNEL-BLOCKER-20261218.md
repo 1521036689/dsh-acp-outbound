@@ -1,5 +1,7 @@
 # 真实 Hermes 隧道联调阻塞记录（2026-12-18）
 
+> 历史记录：本文记录的是当时的阻塞状态。远端脚本路径问题已解决，真实 Hermes 端到端已通过；现状以 `docs/REAL-HERMES-ACCEPTANCE-20261218.md` 为准。
+
 ## 已完成
 
 - 按用户提供内容写入 `C:\Users\Lenovo\.dsh\acp-outbound.json`（此前无同名文件，无需备份覆盖）。

@@ -1,5 +1,7 @@
 # 隔离 profile 实机验收记录（2026-12-18）
 
+> 历史记录：本文记录的是 0.1.0 阶段工具桥的隔离 profile 验收。当前版本为 0.2.0，桌面已安装并支持主对话模式；现状以 `docs/MAIN-CONVERSATION-ACCEPTANCE.md` 与 `docs/FINAL-SUMMARY-20261218.md` 为准。
+
 ## 环境
 
 - 全局 DSH CLI：`0.3.0-rc.4`

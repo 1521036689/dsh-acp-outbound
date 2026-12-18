@@ -1,8 +1,8 @@
 # dsh-acp-outbound
 
-让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。典型用法：DSH 在本机通过 OpenSSH 连接 Tailscale 私有网络中的另一台机器，运行对方的 `hermes acp`，把任务交给远端 Hermes 执行，只把最终答案收回到当前 DSH 会话。
+让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用（流式文本、思考、工具调用），也可通过工具把一次性任务委派给远端 ACP agent。本机通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
 
-> 当前版本 `0.1.0`，独立自研仓库，尚未发布 npm，也尚未在真实 Hermes 主机上做端到端验收。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制；本机桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数已离线校验三个工具的 schema 与投影，但未在桌面应用内实际加载。
+> 当前版本 `0.2.0`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收，桌面 `desktop` profile 已安装并重启加载。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，详见 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
 
 ## 为什么另写一个
 
@@ -11,7 +11,7 @@
 | 外部客户端驱动 DSH | 官方 `@deepseek-ai/dsh-acp`，`dsh --profile acp`，stdio 服务端 | 不动它，方向不同 |
 | 官方子代理客户端 | `@deepseek-ai/dsh-subagent-acp`：本地子进程、一次性委派、仅回传最终文本 | 本插件同样精简，但提供可跨重启的命名会话、远端 cwd、更明确的超时/并发/输出占用上限和零运行时依赖 |
 | 社区 Hermes 桥 | `dsh-hermes-acp`：专为 Hermes 设计，功能齐全但只面向 Hermes，默认自动批准编辑 | 本插件是通用 ACP 配置，SSH 只是 `command/args` 的一种用法；默认拒绝远端权限请求 |
-| 社区 ACP 主对话插件 | `dsh-acp-client`：把主对话切换成 ACP Agent，带完整流式 UI，体积与耦合更大 | 本插件保留 DSH 自己的模型与工具，只增加 3 个委派工具和很小的固定上下文开销 |
+| 社区 ACP 主对话插件 | `dsh-acp-client`：把主对话切换成 ACP Agent，带完整流式 UI，体积与耦合更大 | 自研轻量实现：0.2.0 起提供 `Hermes ACP` 主对话预设，同时保留 3 个委派工具；零运行时依赖 |
 
 设计取舍见 [docs/DESIGN.md](docs/DESIGN.md)。
 
@@ -30,7 +30,10 @@
 | `acp_chat` | 命名多轮对话：热子进程复用；空闲回收或重启后尝试 `session/load`；不支持则新建会话；`reset:true` 重新开始 | 子进程总数受限；空闲回收；只保存会话映射，不保存对话内容 |
 | `acp_sessions` | `list` / `status` / `close` / `delete` 查看或清理状态 | 从不启动子进程；`delete` 只删本地映射与本地子进程，不删除远端 Hermes 数据 |
 
-不把思考块、工具卡片、计划、原始增量写入 DSH 会话；只把受限的最终文本和少量元数据（会话名、停止原因、是否截断、耗时、权限计数）交给 DSH 模型。
+两种模式分别处理呈现：
+
+- **主对话模式**：ACP 更新实时映射为 DSH `StreamChunk`，可见流式文本、思考、工具调用、权限请求摘要；这是 DSH 的正常模型呈现路径。
+- **工具桥模式**：`acp_run`/`acp_chat` 只把受限的最终文本与 `activity` 计数交给 DSH 模型，不把思考/工具正文塞进工具结果。
 
 ## 安装（桌面版 DSH）
 
@@ -48,7 +51,7 @@ npm pack
 安装到桌面版 profile 时注意：
 
 - 本机 DSH 桌面版是解包后的 `0.3.0-rc.4`。`desktop` profile 由 Electron 独占，公开 npm CLI 的 `dsh plugin --profile desktop add ...` 可能被拒绝；应使用桌面随包 CLI 包装器或应用内插件入口，并先备份 `~/.dsh/profiles/desktop`。
-- 也可以先在隔离 profile 验证，再装到 `desktop`。本插件目前只在仓库自动化测试中验证，尚未写入本机 `desktop` profile。
+- 也可以先在隔离 profile 验证，再装到 `desktop`。本机 `desktop` profile 已安装 0.2.0 并重启；安装前备份在 `~/.dsh/backup/desktop-pre-acp-outbound-020-20261218`。
 - 安装后需重启/重新加载 DSH 才会挂载插件行 `acp-outbound`。
 
 ## 配置
@@ -96,7 +99,7 @@ npm pack
 3. 远端 `hermes acp` 子命令可用；Hermes 的 ACP 是 stdio 协议，由 SSH 承载。
 4. Tailnet ACL 只允许本机到 Hermes 主机的 SSH；不要为它开公网端口或 Funnel。
 
-本机此前只读检查时 Tailscale 仅有一个离线 Android 对端，尚无在线 Hermes 主机，因此上述链路仍需实机验收。
+本机真实 Hermes 隧道已验收：SSH 本地 `127.0.0.1:2222` 转发到远端，强制命令进入 `hermes acp`，并已完成 initialize、一次性任务与命名多轮会话测试。详见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
 
 ## 资源占用控制
 
@@ -129,21 +132,21 @@ npm pack
 ## 本地开发与测试
 
 ```powershell
-npm test        # 23 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
+npm test        # 33 个自动化用例，内置模拟 ACP 代理，无外部网络/真实模型调用
 npm run check   # 入口与核心模块语法检查
 npm pack        # 校验打包清单
 ```
 
 测试覆盖：配置缺省与拒绝非法上限、UTF-8 截断、环境清理；一次性往返与子进程关闭；热复用、手动关闭、冷 `session/load` 恢复、拒绝 load 后回退新会话、映射持久化；权限默认拒绝/显式允许；输出字节上限；超时宽限后强杀；`AbortError` 清理；并发忙拒绝；空闲回收；`maxSessions` LRU 淘汰；进程异常退出与脏 stdout；参数校验与删除/重置；以及通过插件入口的 3 工具注册和执行。
 
-此外已用本机桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验上述 3 个工具的参数、输出 schema 和投影结果；未在桌面应用中实际挂载插件。
+此外已用本机桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验上述 3 个工具的参数、输出 schema 和投影结果；真实 DSH 宿主中已挂载并调用验证。
 
 模拟代理在 `test/fixtures/mock-acp-agent.mjs`，支持 `HANG`、`SLOW:<ms>:<text>`、`LARGE:<n>`、`PERMISSION...`、`EXIT`、`BADJSON`、`MOCK_ACP_IGNORE_CANCEL=1`、`MOCK_ACP_REJECT_LOAD=1`、`MOCK_ACP_NO_LOAD=1` 等测试行为；它不是可用模型，不要在真实配置中指向它。
 
 ## 明确的限制与未验项
 
 - 提示词本体仍是文本；不直接把 DSH 的图片/内嵌资源转成 ACP 图片块，但 Hermes 实测已公告 `promptCapabilities.image:true`。MCP servers 已可随每个 ACP 会话下发：在 agent 配置中写 `mcpServers`（stdio 的 `command/args/env` 或 HTTP 的 `url/headers`），会原样传给 `session/new` / `session/load`。客户端文件系统、终端、`authenticate`、模式切换等扩展能力仍未实现。
-- 不呈现远端流式输出、工具卡、思考过程或审批 UI；`acp_run`/`acp_chat` 都等远端轮次结束后返回最终文本。但已增加**有界活动摘要**：返回结果中的 `activity` 只统计远端 thought/tool/tool-update/command 的次数，不保留其文本，不进入 DSH 上下文正文。
+- 工具桥 `acp_run`/`acp_chat` 不呈现远端流式输出、工具卡或思考正文，只返回最终文本与有界 `activity` 计数；主对话模式已呈现流式文本、思考、工具调用与权限请求摘要，但不提供人工逐项审批 UI。
 - 远端权限由 agent 配置的 `deny`/`allow` 策略自动回答，没有人工逐项确认。
 - 远端上下文能否跨重启延续取决于远端 ACP 实现是否支持 `session/load`；失败时按设计回退新会话并丢失旧上下文，返回 `fresh:true`、`resumed:false`。
 - 若 `session/cancel` 后 agent 不结算，会升级到终止子进程；远端自身是否会继续运行取决于其收到 EOF/断开后的行为。

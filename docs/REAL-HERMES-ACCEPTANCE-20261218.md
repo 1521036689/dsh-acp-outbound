@@ -1,5 +1,7 @@
 # 真实 Hermes ACP 端到端验收（2026-12-18）
 
+> 历史范围：本文验证的是工具桥模式（0.1.x）。0.2.0 起主对话模式已实现，见 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`。文中"桌面未安装"为该次验收当时的状态，当前桌面已安装 0.2.0。
+
 ## 环境
 
 - 配置：`C:\Users\Lenovo\.dsh\acp-outbound.json`
