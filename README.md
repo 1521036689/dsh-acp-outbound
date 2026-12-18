@@ -1,8 +1,8 @@
 # dsh-acp-outbound
 
-让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用（流式文本、思考、工具调用），也可通过工具把一次性任务委派给远端 ACP agent。本机通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
+让桌面版 DeepSeek Harness（DSH）作为 **ACP 客户端（出站方向）** 驱动其他兼容 Agent Client Protocol v1 的智能体。DSH 可把 Hermes 当作主对话模型使用（流式文本、思考、工具调用），也可通过工具把一次性任务委派给远端 ACP agent。通过 OpenSSH + Tailscale 连接远端 `hermes acp`，ACP JSON-RPC 走 stdio，不暴露公网端口。
 
-> 当前版本 `0.2.0`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收，桌面 `desktop` profile 已安装并重启加载。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，详见 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
+> 当前版本 `0.2.0`，独立自研仓库，尚未发布 npm。已完成真实 Hermes 1.0.3 + Tailscale SSH 隧道的端到端验收，桌面 `desktop` profile 已安装并重启加载。自动化测试使用仓库内的模拟 ACP v1 代理覆盖协议与资源控制，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)、`docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
 
 ## 为什么另写一个
 
@@ -50,8 +50,8 @@ npm pack
 
 安装到桌面版 profile 时注意：
 
-- 本机 DSH 桌面版是解包后的 `0.3.0-rc.4`。`desktop` profile 由 Electron 独占，公开 npm CLI 的 `dsh plugin --profile desktop add ...` 可能被拒绝；应使用桌面随包 CLI 包装器或应用内插件入口，并先备份 `~/.dsh/profiles/desktop`。
-- 也可以先在隔离 profile 验证，再装到 `desktop`。本机 `desktop` profile 已安装 0.2.0 并重启；安装前备份在 `~/.dsh/backup/desktop-pre-acp-outbound-020-20261218`。
+- DSH 桌面版是解包后的 `0.3.0-rc.4`。`desktop` profile 由 Electron 独占，公开 npm CLI 的 `dsh plugin --profile desktop add ...` 可能被拒绝；应使用桌面随包 CLI 包装器或应用内插件入口，并先备份 `~/.dsh/profiles/desktop`。
+- 也可以先在隔离 profile 验证，再装到 `desktop`。`desktop` profile 已安装 0.2.0 并重启；安装前备份在 `~/.dsh/backup/desktop-pre-acp-outbound-020-20261218`。
 - 安装后需重启/重新加载 DSH 才会挂载插件行 `acp-outbound`。
 
 ## 配置
@@ -85,8 +85,8 @@ npm pack
 
 要点：
 
-- `command` / `args` 是 **DSH 本机**要启动的进程。`ssh` 通过 Tailscale 网络到另一台机器，再在远端执行 `hermes acp --accept-hooks`；ACP 的 JSON-RPC 走该 SSH 子进程的 stdin/stdout，不需要 Tailscale Funnel，也不需要暴露 HTTP 端口。
-- `cwd` 是传给 ACP `session/new`（以及 `session/load`）的 **Agent 机器上的工作目录**，原样传递、必须已存在且为绝对路径。它不是本机 `ssh` 进程的工作目录；如需改后者用可选的 `spawnCwd`。
+- `command` / `args` 是 **DSH 所在机器\*\*要启动的进程。`ssh` 通过 Tailscale 网络到另一台机器，再在远端执行 `hermes acp --accept-hooks`；ACP 的 JSON-RPC 走该 SSH 子进程的 stdin/stdout，不需要 Tailscale Funnel，也不需要暴露 HTTP 端口。
+- `cwd` 是传给 ACP `session/new`（以及 `session/load`）的 **Agent 机器上的工作目录**，原样传递、必须已存在且为绝对路径。它不是`ssh` 进程的工作目录；如需改后者用可选的 `spawnCwd`。
 - `permission` 默认 `"deny"`（别名 `"reject"`）。远端通过 `session/request_permission` 请求权限时，本插件自动回复 `cancelled`。只有显式设为 `"allow"` 才会选择第一个 `allow_once`/`allow_always` 选项；这仍不是人工确认对话框。请在可信 agent 上、先用非生产目录评估后开启。
 - `env` 可选，是叠加在已清理凭据的父环境上的显式变量。父进程里形如 `*API_KEY*`、`*TOKEN*`、`*SECRET*`、`*PASSWORD*`、`*CREDENTIAL*` 和 `DSH_*` 的变量不会隐式传给子进程；`PATH`、`SSH_AUTH_SOCK`、`HOME`/`USERPROFILE` 等传输必需项保留。明确写进 `env` 的值会生效，注意配置文件本身不要提交真实密钥。
 - 默认 agent 是 `agents` 的第一个键；可用顶层 `defaultAgent` 指定。工具参数 `agent` 可显式选择。
@@ -94,12 +94,12 @@ npm pack
 
 ### 远端前提（Tailscale + SSH）
 
-1. Hermes 机器和本机在同一 tailnet，在线且 MagicDNS 名称可解析。本机实测工具：`tailscale status`。
-2. 远端 OpenSSH 或 Tailscale SSH 接受本机无交互登录：本机 `ssh -T -o BatchMode=yes <MagicDNS名> "hermes --version"` 能直接返回且不要求密码/口令。`known_hosts` 需已包含远端主机键；本插件不会提示输入密码。
+1. Hermes 机器与 DSH 所在机器处于同一 tailnet，在线且 MagicDNS 名称可解析。可用工具：`tailscale status`。
+2. 远端 OpenSSH 或 Tailscale SSH 接受 DSH 所在机器的无交互登录：`ssh -T -o BatchMode=yes <MagicDNS名> "hermes --version"` 能直接返回且不要求密码/口令。`known_hosts` 需已包含远端主机键；本插件不会提示输入密码。
 3. 远端 `hermes acp` 子命令可用；Hermes 的 ACP 是 stdio 协议，由 SSH 承载。
-4. Tailnet ACL 只允许本机到 Hermes 主机的 SSH；不要为它开公网端口或 Funnel。
+4. Tailnet ACL 只允许 DSH 所在机器到 Hermes 主机的 SSH；不要为它开公网端口或 Funnel。
 
-本机真实 Hermes 隧道已验收：SSH 本地 `<SSH_HOST>:<SSH_PORT>` 转发到远端，强制命令进入 `hermes acp`，并已完成 initialize、一次性任务与命名多轮会话测试。详见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
+真实 Hermes 隧道已验收：SSH 本地 `<SSH_HOST>:<SSH_PORT>` 转发到远端，强制命令进入 `hermes acp`，并已完成 initialize、一次性任务与命名多轮会话测试。见 [`REAL-HERMES-ACCEPTANCE-20261218.md`](docs/REAL-HERMES-ACCEPTANCE-20261218.md)。
 
 ## 资源占用控制
 
@@ -139,7 +139,7 @@ npm pack        # 校验打包清单
 
 测试覆盖：配置缺省与拒绝非法上限、UTF-8 截断、环境清理；一次性往返与子进程关闭；热复用、手动关闭、冷 `session/load` 恢复、拒绝 load 后回退新会话、映射持久化；权限默认拒绝/显式允许；输出字节上限；超时宽限后强杀；`AbortError` 清理；并发忙拒绝；空闲回收；`maxSessions` LRU 淘汰；进程异常退出与脏 stdout；参数校验与删除/重置；以及通过插件入口的 3 工具注册和执行。
 
-此外已用本机桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验上述 3 个工具的参数、输出 schema 和投影结果；真实 DSH 宿主中已挂载并调用验证。
+此外已用桌面 `0.3.0-rc.4` 的 `@deepseek-ai/dsh-tools` 导出函数 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验上述 3 个工具的参数、输出 schema 和投影结果；真实 DSH 宿主中已挂载并调用验证。
 
 模拟代理在 `test/fixtures/mock-acp-agent.mjs`，支持 `HANG`、`SLOW:<ms>:<text>`、`LARGE:<n>`、`PERMISSION...`、`EXIT`、`BADJSON`、`MOCK_ACP_IGNORE_CANCEL=1`、`MOCK_ACP_REJECT_LOAD=1`、`MOCK_ACP_NO_LOAD=1` 等测试行为；它不是可用模型，不要在真实配置中指向它。
 

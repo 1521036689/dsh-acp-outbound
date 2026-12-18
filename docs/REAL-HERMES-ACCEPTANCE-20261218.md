@@ -1,11 +1,11 @@
 # 真实 Hermes ACP 端到端验收（2026-12-18）
 
-> 历史范围：本文验证的是工具桥模式（0.1.x）。0.2.0 起主对话模式已实现，见 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`。文中"桌面未安装"为该次验收当时的状态，当前桌面已安装 0.2.0。
+> 历史范围：本文验证的是工具桥模式（0.1.x）。0.2.0 起主对话模式已实现，见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)。文中"桌面未安装"为该次验收当时的状态，当前桌面已安装 0.2.0。
 
 ## 环境
 
 - 配置：`<DSH_HOME>\acp-outbound.json`
-- 本机 SSH：`<SSH_HOST>:<SSH_PORT>`，私钥 `<SSH_DIR>\<SSH_KEY>`，`BatchMode=yes`
+- SSH：`<SSH_HOST>:<SSH_PORT>`，私钥 `<SSH_DIR>\<SSH_KEY>`，`BatchMode=yes`
 - 远端：强制命令脚本 `/home/hatch/workspace/hermes-acp-tunnel/run-hermes-acp.sh`
 - 远端 Hermes ACP：`agentInfo.name=hermes-agent`，`version=1.0.3`
 - ACP 协议版本：1；`agentCapabilities.loadSession=true`，`promptCapabilities.image=true`

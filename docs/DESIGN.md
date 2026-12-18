@@ -1,13 +1,13 @@
 # 设计说明：出站 ACP 工具桥（v0.1.0 历史基线）
 
-日期：2026-12-18。范围：DSH 作为 ACP 客户端操控其他 ACP 智能体的工具桥基线；不修改 DSH 宿主。**这是 0.1.x 的历史设计文档；0.2.0 起主对话模式见 `docs/superpowers/specs/2026-12-18-acp-main-conversation-design.md` 与 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`。**
+日期：2026-12-18。范围：DSH 作为 ACP 客户端操控其他 ACP 智能体的工具桥基线；不修改 DSH 宿主。**这是 0.1.x 的历史设计文档；0.2.0 起主对话模式见 [`设计说明`](docs/superpowers/specs/2026-12-18-acp-main-conversation-design.md) 与 [`验收记录`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)。**
 
 ## 目标与非目标
 
 目标：
 
-- 让桌面 DSH 当前会话的模型把子任务委派给远端（或本机）ACP agent，最终文本回到 DSH 对话。
-- 本机到远端用已有 Tailscale 私网提供网络，SSH 承载 ACP 的 stdio，不增加监听端口。
+- 让桌面 DSH 当前会话的模型把子任务委派给远端（或同机）ACP agent，最终文本回到 DSH 对话。
+- 客户端到远端用已有 Tailscale 私网提供网络，SSH 承载 ACP 的 stdio，不增加监听端口。
 - 以很小的固定上下文占用换取外部能力：只注册 3 个工具，只回传最终文本。
 - 对进程、内存、输出、会话映射、超时与取消做明确上限。
 
@@ -20,7 +20,7 @@
 
 ## 方案取舍
 
-1. **直接依赖官方 `@deepseek-ai/dsh-subagent-acp`**：干净但定位是一次性子代理，只支持本地工作区，不能保留可恢复命名会话；且本机桌面 rc.4 未预装它。放弃直接依赖，但吸收其“只收集已提交 `agent_message_chunk` 文本、权限自动应答、stdio NDJSON、EOF 优先停稳”的做法。
+1. **直接依赖官方 `@deepseek-ai/dsh-subagent-acp`**：干净但定位是一次性子代理，只支持本地工作区，不能保留可恢复命名会话；且桌面 rc.4 未预装它。放弃直接依赖，但吸收其“只收集已提交 `agent_message_chunk` 文本、权限自动应答、stdio NDJSON、EOF 优先停稳”的做法。
 2. **主对话 LLM 适配器路线（类 `dsh-acp-client`）**：体验最完整，但要重做模型适配、会话、权限、UI 插槽与更新器，占用和兼容面大。当前任务不需要替换 DSH 自己的模型，放弃。
 3. **小型 host 工具桥 + 自研最小 ACP v1 stdio 客户端（采用）**：零运行时 npm 依赖；3 个工具；纯 Node `child_process` 管道；用配置描述任意 ACP 命令，SSH 只是 `ssh -T ... hermes acp`。较社区 `dsh-hermes-acp` 更通用，且默认拒绝远端权限、占用上限更细。
 
@@ -40,4 +40,4 @@
 
 ## 验收
 
-`npm test` 的 23 个用例以模拟 ACP 代理验证上述历史基线行为，另有语法检查与 `npm pack` 清单校验。本文属于 0.1.x 历史设计，不代表当前验收状态。当前已完成真实 Hermes、Tailscale SSH、桌面 rc.4 安装加载与主对话模式验收，见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`、`docs/MAIN-CONVERSATION-ACCEPTANCE.md` 与 `docs/FINAL-SUMMARY-20261218.md`。
+`npm test` 的 23 个用例以模拟 ACP 代理验证上述历史基线行为，另有语法检查与 `npm pack` 清单校验。本文属于 0.1.x 历史设计，不代表当前验收状态。当前已完成真实 Hermes、Tailscale SSH、桌面 rc.4 安装加载与主对话模式验收，见 [`REAL-HERMES-ACCEPTANCE-20261218.md`](docs/REAL-HERMES-ACCEPTANCE-20261218.md)、`docs/MAIN-CONVERSATION-ACCEPTANCE.md` 与 `docs/FINAL-SUMMARY-20261218.md`。

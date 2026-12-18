@@ -4,11 +4,11 @@
 
 ## 已完成
 
-- 按用户提供内容写入 `<DSH_HOME>\acp-outbound.json`（此前无同名文件，无需备份覆盖）。
+- 配置为 `<DSH_HOME>\acp-outbound.json`（此前无同名文件，无需备份覆盖）。
 - 用插件自身的 `resolveInitialConfig` + `normalizeConfig` 校验：
   - `defaultAgent = hermes`
   - `command = ssh`
-  - `args` 完整读到你给的 argv（`-T -p <SSH_PORT> -i <SSH_DIR>\<SSH_KEY> -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new <SSH_USER>@<SSH_HOST>`）
+  - `args` 完整读到配置的 argv（`-T -p <SSH_PORT> -i <SSH_DIR>\<SSH_KEY> -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new <SSH_USER>@<SSH_HOST>`）
   - `cwd = /home/hatch`
   - `permission = allow`
   - `startupTimeoutMs = 60000`，agent `timeoutMs = 900000`
@@ -36,6 +36,6 @@ exit 127
 ls -l /home/hatch/.local/bin/hermes
 ```
 
-然后把 `run-hermes-acp.sh` 第 7 行的 `/root/.local/bin/hermes` 改成实际绝对路径；若脚本依赖 `HOME`，注意强制命令以 `root` 登录但家目录可能是 `/root`，并不等于 `/home/hatch`。修正后本机能继续跑 ACP initialize 探针和端到端验收。
+然后把 `run-hermes-acp.sh` 第 7 行的 `/root/.local/bin/hermes` 改成实际绝对路径；若脚本依赖 `HOME`，注意强制命令以 `root` 登录但家目录可能是 `/root`，并不等于 `/home/hatch`。修正后可继续跑 ACP initialize 探针和端到端验收。
 
 桌面正式 profile 仍未安装、未改动。

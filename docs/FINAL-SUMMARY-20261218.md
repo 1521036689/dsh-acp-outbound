@@ -10,8 +10,8 @@
 - 默认分支：`main`
 - 功能分支：`feat/outbound-acp-bridge`
 - 当前版本：`0.2.0`
-- 本地插件目录：`<PLUGIN_DIR>`
-- 本地安装包：`<PLUGIN_DIR>\dsh-acp-outbound-0.2.0.tgz`
+- 仓库目录：`<PLUGIN_DIR>`
+- 发布包：`<PLUGIN_DIR>\dsh-acp-outbound-0.2.0.tgz`
 - 已安装到本地桌面 `desktop` profile，并启动桌面应用以加载插件。
 - 桌面 profile 安装前备份：`<DSH_HOME>\backup\desktop-pre-acp-outbound-020-20261218`
 
@@ -48,7 +48,7 @@
 - 新增 `Hermes ACP` agent preset 与 `acp-<agentId>` LLM provider。
 - `llm.stream()` 真实宿主验证输出文本、思考、工具调用、finish 的标准 DSH chunk。
 - `npm test` 33/33 通过；桌面 `desktop` profile 已升级到 0.2.0 并重启。
-- 详见 `docs/MAIN-CONVERSATION-ACCEPTANCE.md`。
+- 见 [`MAIN-CONVERSATION-ACCEPTANCE.md`](docs/MAIN-CONVERSATION-ACCEPTANCE.md)。
 
 ## 验收摘要
 
@@ -61,7 +61,7 @@
 - `acp_chat` 第一次创建会话，第二次 `reused:true` 且 sessionId 不变。
 - `acp_sessions(list)` 返回保存的命名会话。
 
-见 `docs/LIVE-ACCEPTANCE-20261218.md`。
+见 [`LIVE-ACCEPTANCE-20261218.md`](docs/LIVE-ACCEPTANCE-20261218.md)。
 
 ### 真实 Hermes ACP
 
@@ -74,7 +74,7 @@
 - 真实 `acp_chat` 第一轮记住数字 42，第二轮返回 `42`，`reused:true`，同一 sessionId。
 - 真实 `acp_sessions(list)` 返回 `real-hermes`，`live:true`。
 
-见 `docs/REAL-HERMES-ACCEPTANCE-20261218.md`。
+见 [`REAL-HERMES-ACCEPTANCE-20261218.md`](docs/REAL-HERMES-ACCEPTANCE-20261218.md)。
 
 ## 安装到桌面版
 
@@ -94,13 +94,13 @@ $env:ELECTRON_RUN_AS_NODE='1'
 - `dependencies["dsh-acp-outbound"] = "file:D:/project1/dsh-acp-outbound/dsh-acp-outbound-0.2.0.tgz"`
 - `dsh.profile.bundles` 包含 `dsh-acp-outbound`
 - 已启动桌面应用，进程存在。
-- 桌面 GUI 中选择 `Hermes ACP` 预设做人工端到端体验仍待用户确认；host 侧真实 `llm.stream()` 已通过。
+- 桌面 GUI 中选择 `Hermes ACP` 预设做人工端到端体验待补充；host 侧真实 `llm.stream()` 已通过。
 
 ## GitHub 发布
 
 - 仓库创建成功，公开可访问。
 - 功能分支和 main 当前指向主对话模式提交 `54100dd`（本文审计修订后将产生新提交）。
-- PR #1 曾创建，但合并 API 遇到网络错误；随后通过 `git push --force-with-lease` 将完整本地历史同步到 `main`，因此公开默认分支已经包含最终代码。
+- PR #1 曾创建，但合并 API 遇到网络错误；随后通过 `git push --force-with-lease` 将完整仓库历史同步到 `main`，因此公开默认分支已经包含最终代码。
 - 若仍需要 PR 页面显示 merged 状态，可在网络恢复后单独处理；代码发布本身已完成。
 
 ## 临时文件与清理原则

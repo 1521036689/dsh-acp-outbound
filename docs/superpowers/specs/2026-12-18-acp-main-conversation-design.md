@@ -1,10 +1,10 @@
 # 设计：让 Hermes 成为 DSH 主对话模型（B 方案）
 
-日期：2026-12-18。状态：已获用户授权按 B 自主推进。
+日期：2026-12-18。状态：已实现。
 
 ## 意图
 
-现在 `dsh-acp-outbound` 是工具桥：DSH 主模型调用 `acp_run/acp_chat`，Hermes 最终文本回到工具结果。用户希望“像在 DSH 用正常模型一样”：在主对话选择 Hermes 预设，看到流式文本、思考、工具调用，而不是一次性工具结果。
+现在 `dsh-acp-outbound` 是工具桥：DSH 主模型调用 `acp_run/acp_chat`，Hermes 最终文本回到工具结果。目标为“像在 DSH 用正常模型一样”：在主对话选择 Hermes 预设，看到流式文本、思考、工具调用，而不是一次性工具结果。
 
 ## 目标
 
@@ -17,7 +17,7 @@
 ## 非目标
 
 - 不实现图片提示词到 ACP 图片块的转换。
-- 不实现 HTTP/WebSocket ACP transport；继续使用本机子进程 stdio（SSH 由 `command/args` 承担）。
+- 不实现 HTTP/WebSocket ACP transport；继续使用独立子进程 stdio（SSH 由 `command/args` 承担）。
 - 不重写社区 `dsh-acp-client` 的完整生态（更新器、子代理镜像、后台任务等）。
 - 不改变现有工具的返回契约。
 

@@ -21,12 +21,12 @@
    - `acp_chat(name:"smoke", prompt:"first turn")`：`ok:true`、`fresh:true`、`sessionId:"sess-41508-1"`。
    - 第二次 `acp_chat(name:"smoke", prompt:"second turn")`：`ok:true`、`reused:true`、`sessionId` 不变、`text:"echo(sess-41508-1): second turn"`。
    - `acp_sessions(list)`：返回名为 `smoke` 的会话，`live:true`、`liveCount:1`。
-4. 宿主关闭后端口 7699 不再监听；未发现残留 mock agent 子进程；测试状态文件 `sessions.json` 已删除。
+4. 宿主关闭后测试端口 不再监听；未发现残留 mock agent 子进程；测试状态文件 `sessions.json` 已删除。
 
 ## 注意事项与未覆盖项
 
-- 插件配置读取路径是 `$DSH_HOME/acp-outbound.json` 或 `DSH_ACP_OUTBOUND_CONFIG`。把配置放进 profile 目录必须显式设置环境变量；本次验收使用 `DSH_ACP_OUTBOUND_CONFIG` 指向隔离 profile 内的文件。
-- `headless` 模板在没有 task 时会自行退出并卸载工具注册表；本次完整往返改用 `web` 模板隔离 profile，宿主监听 `127.0.0.1:7699` 且保持活跃。
-- 全程使用模拟 ACP agent，**不是**真实 Hermes 或真实模型。本机 Tailscale 处于 Running，但唯一对端是离线 Android 设备，没有在线 Hermes 主机；本机也没有 `hermes` 或 `paseo` 命令，`~/.ssh/config` 不存在。因此真实远端 Hermes + Tailscale SSH 端到端尚未验收。
-- 本次工具调用是直接走真实工具注册表流水线，未经过某个 LLM 会话的 function-calling 决策；插件 schema 已通过 rc.4 `dsh-tools` 的 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验。
+- 插件配置读取路径是 `$DSH_HOME/acp-outbound.json` 或 `DSH_ACP_OUTBOUND_CONFIG`。把配置放进 profile 目录必须显式设置环境变量；验收使用 `DSH_ACP_OUTBOUND_CONFIG` 指向隔离 profile 内的文件。
+- `headless` 模板在没有 task 时会自行退出并卸载工具注册表；完整往返改用 `web` 模板隔离 profile，宿主监听环回地址且保持活跃。
+- 全程使用模拟 ACP agent，**不是**真实 Hermes 或真实模型。验收环境中的 Tailscale 处于 Running，但唯一对端是离线 Android 设备，没有在线 Hermes 主机；环境中也没有 `hermes` 或 `paseo` 命令，`~/.ssh/config` 不存在。因此真实远端 Hermes + Tailscale SSH 端到端尚未验收。
+- 工具调用是直接走真实工具注册表流水线，未经过某个 LLM 会话的 function-calling 决策；插件 schema 已通过 rc.4 `dsh-tools` 的 `assertSupportedJsonSchema` 与 `projectToolSchema` 离线校验。
 - `desktop` profile 未被修改；插件未安装到桌面正式 profile。
